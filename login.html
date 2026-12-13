@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Admin Login | Pharma Inventory{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="auth-icon">♙</div><p class="eyebrow">RESTRICTED AREA</p><h1>Administrator login</h1><p class="muted">Sign in to manage medicines and stock batches.</p>
+  <form method="post" class="stack-form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Username<input name="username" required autocomplete="username" placeholder="Administrator username"></label>
+    <label>Password<input name="password" type="password" required autocomplete="current-password" placeholder="Your password"></label>
+    <button class="button button-full" type="submit">Sign in</button>
+  </form>
+  <p class="hint">First-run login: <strong>admin</strong> / <strong>ChangeMe123!</strong>. Change this password immediately after signing in.</p>
+</div>
+{% endblock %}

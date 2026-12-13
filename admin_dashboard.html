@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | Pharma Inventory{% endblock %}
+{% block content %}
+<div class="admin-welcome"><div><p class="eyebrow">ADMINISTRATION</p><h1>Welcome, {{ session.get('username') }}</h1><p>Manage your pharmacy inventory from one place.</p></div><a class="button" href="{{ url_for('add_medicine') }}">＋ Add medicine</a></div>
+<section class="stats-grid">
+  <article class="stat-card"><p>Medicines</p><strong>{{ summary.medicine_count }}</strong></article>
+  <article class="stat-card"><p>Available stock units</p><strong>{{ summary.total_units }}</strong></article>
+  <article class="stat-card warning"><p>Low-stock batches</p><strong>{{ summary.low_batches }}</strong></article>
+  <article class="stat-card danger"><p>Expired batches with stock</p><strong>{{ summary.expired_batches }}</strong></article>
+</section>
+<div class="action-grid">
+  <a class="action-card" href="{{ url_for('admin_medicines') }}"><span>▦</span><strong>Manage medicines</strong><small>Add, edit and archive records</small></a>
+  <a class="action-card" href="{{ url_for('change_password') }}"><span>♙</span><strong>Change password</strong><small>Update administrator credentials</small></a>
+</div>
+<section class="section-heading"><div><p class="eyebrow">EXPIRY MONITORING</p><h2>Batches expiring within 90 days</h2></div></section>
+<div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Batch</th><th>Expiry date</th><th>Quantity</th></tr></thead><tbody>
+{% for b in expiring %}<tr><td>{{ b.name }} {{ b.strength or '' }}</td><td>{{ b.batch_number }}</td><td>{{ b.expiry_date }}</td><td>{{ b.quantity_available }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No batches expiring within 90 days.</td></tr>{% endfor %}
+</tbody></table></div>
+<section class="section-heading"><div><p class="eyebrow">SECURITY</p><h2>Recent administrator activity</h2></div></section>
+<div class="table-wrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr></thead><tbody>{% for l in logs %}<tr><td>{{ l.created_at }}</td><td>{{ l.username or 'System' }}</td><td>{{ l.action }}</td><td>{{ l.details }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No activity recorded.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

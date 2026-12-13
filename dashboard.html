@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Pharma Inventory{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><p class="eyebrow">PHARMACY INVENTORY OVERVIEW</p><h1>Medicine stock at a glance.</h1>
+  <p>Search the medicine catalogue and view available stock quantities.</p></div>
+  <a class="button button-light" href="{{ url_for('medicines') }}">Browse medicines →</a>
+</section>
+<section class="stats-grid">
+  <article class="stat-card"><span class="stat-icon">▦</span><p>Registered medicines</p><strong>{{ summary.medicine_count }}</strong></article>
+  <article class="stat-card"><span class="stat-icon">▤</span><p>Available stock units</p><strong>{{ summary.total_units }}</strong></article>
+  <article class="stat-card warning"><span class="stat-icon">!</span><p>Low-stock batches</p><strong>{{ summary.low_batches }}</strong></article>
+  <article class="stat-card danger"><span class="stat-icon">◷</span><p>Near-expiry batches</p><strong>{{ summary.near_expiry }}</strong></article>
+</section>
+<section class="section-heading"><div><p class="eyebrow">INVENTORY</p><h2>Recently listed medicines</h2></div><a class="text-link" href="{{ url_for('medicines') }}">View all medicines →</a></section>
+<div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Category</th><th>Dosage form</th><th>Available quantity</th><th></th></tr></thead><tbody>
+{% for m in medicines %}
+<tr><td><strong>{{ m.name }}</strong><small>{{ m.strength or 'Strength not specified' }}</small></td><td>{{ m.category or 'Uncategorised' }}</td><td>{{ m.dosage_form or '—' }}</td><td><strong>{{ m.quantity }}</strong></td><td><a class="table-link" href="{{ url_for('medicine_detail', medicine_id=m.id) }}">Details</a></td></tr>
+{% else %}<tr><td colspan="5" class="empty">No medicines have been registered yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

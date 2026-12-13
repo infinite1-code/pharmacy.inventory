@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ medicine.name }} | Pharma Inventory{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('medicines') }}">← Back to medicines</a>
+<div class="detail-card">
+  <p class="eyebrow">MEDICINE DETAILS</p><h1>{{ medicine.name }}</h1>
+  <p class="lead">{{ medicine.generic_name or 'Generic name not recorded' }} · {{ medicine.strength or 'Strength not recorded' }}</p>
+  <div class="detail-grid">
+    <div><span>Category</span><strong>{{ medicine.category or '—' }}</strong></div>
+    <div><span>Dosage form</span><strong>{{ medicine.dosage_form or '—' }}</strong></div>
+    <div><span>Manufacturer</span><strong>{{ medicine.manufacturer or '—' }}</strong></div>
+    <div><span>Unit</span><strong>{{ medicine.unit or '—' }}</strong></div>
+  </div>
+</div>
+<section class="section-heading"><div><p class="eyebrow">BATCH INFORMATION</p><h2>Available batches</h2></div></section>
+<div class="table-wrap"><table><thead><tr><th>Batch number</th><th>Expiry date</th><th>Available quantity</th></tr></thead><tbody>
+{% for b in batches %}<tr><td>{{ b.batch_number }}</td><td>{{ b.expiry_date }}</td><td><strong>{{ b.quantity_available }}</strong></td></tr>{% else %}<tr><td colspan="3" class="empty">No unexpired batches are currently available.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

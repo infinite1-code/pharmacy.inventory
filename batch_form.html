@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Add Batch | Pharma Inventory{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('batches', medicine_id=medicine.id) }}">← Back to batches</a>
+<div class="form-card"><p class="eyebrow">NEW STOCK BATCH</p><h1>Add batch for {{ medicine.name }}</h1>
+<form method="post" class="form-grid">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Batch number *<input name="batch_number" required></label>
+<label>Supplier<select name="supplier_id"><option value="">Select supplier</option>{% for s in suppliers %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+<label>Date received<input type="date" name="date_received" value="{{ today }}"></label>
+<label>Expiry date *<input type="date" name="expiry_date" required></label>
+<label>Quantity received *<input type="number" min="0" name="quantity_received" required></label>
+<label>Reorder level<input type="number" min="0" name="reorder_level" value="10"></label>
+<label>Purchase price (admin only)<input type="number" min="0" step="0.01" name="purchase_price" value="0"></label>
+<label>Selling price (admin only)<input type="number" min="0" step="0.01" name="selling_price" value="0"></label>
+<div class="full-width form-actions"><button class="button">Save batch</button></div>
+</form></div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% if medicine %}Edit{% else %}Add{% endif %} Medicine | Pharma Inventory{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('admin_medicines') }}">← Back to medicine management</a>
+<div class="form-card"><p class="eyebrow">MEDICINE RECORD</p><h1>{% if medicine %}Edit medicine{% else %}Add a medicine{% endif %}</h1>
+<form method="post" class="form-grid">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Medicine name *<input name="name" required value="{{ medicine.name if medicine else '' }}"></label>
+<label>Generic name<input name="generic_name" value="{{ medicine.generic_name if medicine else '' }}"></label>
+<label>Brand name<input name="brand_name" value="{{ medicine.brand_name if medicine else '' }}"></label>
+<label>Category<select name="category_id"><option value="">Select category</option>{% for c in categories %}<option value="{{ c.id }}" {% if medicine and medicine.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+<label>Strength<input name="strength" placeholder="e.g. 500 mg" value="{{ medicine.strength if medicine else '' }}"></label>
+<label>Dosage form<input name="dosage_form" placeholder="e.g. Capsule" value="{{ medicine.dosage_form if medicine else '' }}"></label>
+<label>Unit<select name="unit_id"><option value="">Select unit</option>{% for u in units %}<option value="{{ u.id }}" {% if medicine and medicine.unit_id == u.id %}selected{% endif %}>{{ u.name }}</option>{% endfor %}</select></label>
+<label>Manufacturer<input name="manufacturer" value="{{ medicine.manufacturer if medicine else '' }}"></label>
+<label>Barcode<input name="barcode" value="{{ medicine.barcode if medicine else '' }}"></label>
+<label class="full-width">Description<textarea name="description" rows="3">{{ medicine.description if medicine else '' }}</textarea></label>
+<div class="full-width form-actions"><button class="button" type="submit">Save medicine</button><a class="button button-muted" href="{{ url_for('admin_medicines') }}">Cancel</a></div>
+</form></div>
+{% endblock %}

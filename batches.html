@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Batches | Pharma Inventory{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('admin_medicines') }}">← Back to medicines</a>
+<div class="admin-welcome"><div><p class="eyebrow">BATCH MANAGEMENT</p><h1>{{ medicine.name }} {{ medicine.strength or '' }}</h1><p>Manage stock by batch and expiry date.</p></div><a class="button" href="{{ url_for('add_batch', medicine_id=medicine.id) }}">＋ Add batch</a></div>
+<div class="table-wrap"><table><thead><tr><th>Batch</th><th>Supplier</th><th>Received</th><th>Expiry</th><th>Available</th><th>Reorder level</th><th>Adjust stock</th></tr></thead><tbody>
+{% for b in batches %}<tr><td><strong>{{ b.batch_number }}</strong></td><td>{{ b.supplier or '—' }}</td><td>{{ b.date_received or '—' }}</td><td>{{ b.expiry_date }}</td><td>{{ b.quantity_available }}</td><td>{{ b.reorder_level }}</td><td><form class="adjust-form" method="post" action="{{ url_for('adjust_batch', batch_id=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input name="quantity_change" type="number" placeholder="+/- qty" required><input name="note" placeholder="Reason"><button class="button button-small">Apply</button></form></td></tr>
+{% else %}<tr><td colspan="7" class="empty">No batches registered for this medicine.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
