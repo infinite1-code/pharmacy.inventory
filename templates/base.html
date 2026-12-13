@@ -7,11 +7,13 @@
 
     <title>{% block title %}PharmaTrack{% endblock %}</title>
 
-<link rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 
-<script src="{{ url_for('static', filename='js/script.js') }}"
-        defer></script>
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"
+            defer></script>
 </head>
 
 <body>
@@ -41,7 +43,6 @@
 
 </header>
 
-
 <main class="main-container">
 
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -58,10 +59,10 @@
 
 </main>
 
-
 <footer>
     <p>PharmaTrack &copy; {{ today.year }} | Pharmacy Inventory System</p>
 </footer>
 
 </body>
-</html>
+    </html>
+    
