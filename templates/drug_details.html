@@ -1,0 +1,127 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ drug.name }} | PharmaTrack{% endblock %}
+
+{% block content %}
+
+<a href="{{ url_for('dashboard') }}" class="back-link">
+    ← Back to inventory
+</a>
+
+<section class="detail-header">
+
+    <div>
+        <span class="eyebrow">{{ drug.category or 'MEDICINE' }}</span>
+
+        <h1>{{ drug.name }}</h1>
+
+        <p>{{ drug.generic_name or 'Generic name not specified' }}</p>
+    </div>
+
+    <div class="detail-strength">
+        {{ drug.strength or 'N/A' }}
+    </div>
+
+</section>
+
+
+<div class="info-grid">
+
+    <div class="info-card">
+        <span>Brand Name</span>
+        <strong>{{ drug.brand_name or '-' }}</strong>
+    </div>
+
+    <div class="info-card">
+        <span>Dosage Form</span>
+        <strong>{{ drug.dosage_form or '-' }}</strong>
+    </div>
+
+    <div class="info-card">
+        <span>Category</span>
+        <strong>{{ drug.category or '-' }}</strong>
+    </div>
+
+</div>
+
+
+<section class="section-heading">
+
+    <div>
+        <h2>Batch Information</h2>
+        <p>Stock quantities and expiry dates for individual batches.</p>
+    </div>
+
+</section>
+
+
+<div class="table-wrapper">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Batch Number</th>
+                <th>Quantity</th>
+                <th>Supplier</th>
+                <th>Date Received</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+                <th>Storage</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for batch in batches %}
+
+            <tr>
+
+                <td>{{ batch.batch_number }}</td>
+
+                <td>{{ batch.quantity }}</td>
+
+                <td>{{ batch.supplier or '-' }}</td>
+
+                <td>{{ batch.date_received or '-' }}</td>
+
+                <td>{{ batch.expiry_date }}</td>
+
+                <td>
+                    <span class="status {{ expiry_status(batch.expiry_date) }}">
+                        {{ expiry_status(batch.expiry_date)|upper }}
+                    </span>
+                </td>
+
+                <td>{{ batch.storage_conditions or '-' }}</td>
+
+            </tr>
+
+        {% else %}
+
+            <tr>
+                <td colspan="7" class="empty-state">
+                    No batches recorded for this medicine.
+                </td>
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+{% if drug.description %}
+
+<section class="description-card">
+    <h3>Description</h3>
+    <p>{{ drug.description }}</p>
+</section>
+
+{% endif %}
+
+{% endblock %}
