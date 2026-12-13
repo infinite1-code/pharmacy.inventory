@@ -1,21 +1,120 @@
+
 {% extends "base.html" %}
-{% block title %}Dashboard | Pharma Inventory{% endblock %}
+
+{% block title %}PharmaTrack | Medicine Inventory{% endblock %}
+
 {% block content %}
+
 <section class="hero">
-  <div><p class="eyebrow">PHARMACY INVENTORY OVERVIEW</p><h1>Medicine stock at a glance.</h1>
-  <p>Search the medicine catalogue and view available stock quantities.</p></div>
-  <a class="button button-light" href="{{ url_for('medicines') }}">Browse medicines →</a>
+
+    <div>
+        <span class="eyebrow">PHARMACY INVENTORY MANAGEMENT</span>
+
+        <h1>Medicine Inventory</h1>
+
+        <p>
+            View available medicines, stock quantities and
+            batch expiry information.
+        </p>
+    </div>
+
+    <div class="hero-icon">✚</div>
+
 </section>
+
+
 <section class="stats-grid">
-  <article class="stat-card"><span class="stat-icon">▦</span><p>Registered medicines</p><strong>{{ summary.medicine_count }}</strong></article>
-  <article class="stat-card"><span class="stat-icon">▤</span><p>Available stock units</p><strong>{{ summary.total_units }}</strong></article>
-  <article class="stat-card warning"><span class="stat-icon">!</span><p>Low-stock batches</p><strong>{{ summary.low_batches }}</strong></article>
-  <article class="stat-card danger"><span class="stat-icon">◷</span><p>Near-expiry batches</p><strong>{{ summary.near_expiry }}</strong></article>
+
+    <div class="stat-card">
+        <span>Total Medicines</span>
+        <h2>{{ drugs|length }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span>Total Stock Units</span>
+        <h2>{{ drugs|sum(attribute='total_stock') }}</h2>
+    </div>
+
 </section>
-<section class="section-heading"><div><p class="eyebrow">INVENTORY</p><h2>Recently listed medicines</h2></div><a class="text-link" href="{{ url_for('medicines') }}">View all medicines →</a></section>
-<div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Category</th><th>Dosage form</th><th>Available quantity</th><th></th></tr></thead><tbody>
-{% for m in medicines %}
-<tr><td><strong>{{ m.name }}</strong><small>{{ m.strength or 'Strength not specified' }}</small></td><td>{{ m.category or 'Uncategorised' }}</td><td>{{ m.dosage_form or '—' }}</td><td><strong>{{ m.quantity }}</strong></td><td><a class="table-link" href="{{ url_for('medicine_detail', medicine_id=m.id) }}">Details</a></td></tr>
-{% else %}<tr><td colspan="5" class="empty">No medicines have been registered yet.</td></tr>{% endfor %}
-</tbody></table></div>
+
+
+<section class="section-heading">
+
+    <div>
+        <h2>Available Medicines</h2>
+        <p>Browse the pharmacy inventory.</p>
+    </div>
+
+    <input type="search"
+           id="drugSearch"
+           placeholder="Search medicines...">
+
+</section>
+
+
+<div class="table-wrapper">
+
+    <table id="drugTable">
+
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Generic Name</th>
+                <th>Strength</th>
+                <th>Dosage Form</th>
+                <th>Total Stock</th>
+                <th>Batches</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for drug in drugs %}
+
+            <tr class="searchable-row">
+
+                <td>
+                    <strong>{{ drug.name }}</strong>
+                </td>
+
+                <td>{{ drug.generic_name or '-' }}</td>
+
+                <td>{{ drug.strength or '-' }}</td>
+
+                <td>{{ drug.dosage_form or '-' }}</td>
+
+                <td>
+                    <span class="stock-number">
+                        {{ drug.total_stock }}
+                    </span>
+                </td>
+
+                <td>{{ drug.batch_count }}</td>
+
+                <td>
+                    <a class="view-link"
+                       href="{{ url_for('drug_details', drug_id=drug.id) }}">
+                        View →
+                    </a>
+                </td>
+
+            </tr>
+
+        {% else %}
+
+            <tr>
+                <td colspan="7" class="empty-state">
+                    No medicines have been added yet.
+                </td>
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
 {% endblock %}
