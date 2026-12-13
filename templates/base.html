@@ -1,41 +1,67 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Pharma Inventory{% endblock %}</title>
-  <link rel="stylesheet" href="/style.css">
-<script defer src="/script.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}PharmaTrack{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"
+            defer></script>
 </head>
+
 <body>
-<header class="topbar">
-  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">✚</span> Pharma<span>Inventory</span></a>
-  <nav>
-    <a href="{{ url_for('dashboard') }}">Dashboard</a>
-    <a href="{{ url_for('medicines') }}">Medicines</a>
-    {% if session.get('user_id') %}
-      <a href="{{ url_for('admin_dashboard') }}">Admin</a>
-      <form class="inline-form" method="post" action="{{ url_for('logout') }}">
-        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-        <button class="nav-button" type="submit">Logout</button>
-      </form>
-    {% else %}
-      <a class="login-link" href="{{ url_for('login') }}">Admin Login</a>
-    {% endif %}
-  </nav>
+
+<header class="navbar">
+
+    <a href="{{ url_for('dashboard') }}" class="logo">
+        <span class="logo-icon">✚</span>
+        PharmaTrack
+    </a>
+
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Home</a>
+
+        {% if session.get('admin_logged_in') %}
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+
+            <form method="POST"
+                  action="{{ url_for('admin_logout') }}"
+                  class="nav-form">
+                <button class="nav-logout">Logout</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('admin_login') }}">Admin</a>
+        {% endif %}
+    </nav>
+
 </header>
-<main class="container">
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      <div class="flash-wrap">
-      {% for category, message in messages %}
-        <div class="flash {{ category }}">{{ message }}</div>
-      {% endfor %}
-      </div>
-    {% endif %}
-  {% endwith %}
-  {% block content %}{% endblock %}
+
+
+<main class="main-container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
 </main>
-<footer class="footer">Pharma Inventory Management System <span>•</span> Local development version</footer>
+
+
+<footer>
+    <p>PharmaTrack &copy; {{ today.year }} | Pharmacy Inventory System</p>
+</footer>
+
 </body>
 </html>
