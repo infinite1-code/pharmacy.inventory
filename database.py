@@ -3,7 +3,7 @@ import sqlite3
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "pharmatrack.db"
+DB_PATH = BASE_DIR / "/tmp/pharmatrack.db"
 
 
 def get_db():
