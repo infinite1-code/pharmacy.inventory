@@ -1,21 +1,388 @@
+
 {% extends "base.html" %}
-{% block title %}Admin Dashboard | Pharma Inventory{% endblock %}
+
+{% block title %}Admin Dashboard | PharmaTrack{% endblock %}
+
 {% block content %}
-<div class="admin-welcome"><div><p class="eyebrow">ADMINISTRATION</p><h1>Welcome, {{ session.get('username') }}</h1><p>Manage your pharmacy inventory from one place.</p></div><a class="button" href="{{ url_for('add_medicine') }}">＋ Add medicine</a></div>
-<section class="stats-grid">
-  <article class="stat-card"><p>Medicines</p><strong>{{ summary.medicine_count }}</strong></article>
-  <article class="stat-card"><p>Available stock units</p><strong>{{ summary.total_units }}</strong></article>
-  <article class="stat-card warning"><p>Low-stock batches</p><strong>{{ summary.low_batches }}</strong></article>
-  <article class="stat-card danger"><p>Expired batches with stock</p><strong>{{ summary.expired_batches }}</strong></article>
+
+<section class="admin-heading">
+
+    <div>
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>Inventory Management</h1>
+        <p>Manage medicines, batches and stock information.</p>
+    </div>
+
+    <span class="admin-badge">Administrator</span>
+
 </section>
-<div class="action-grid">
-  <a class="action-card" href="{{ url_for('admin_medicines') }}"><span>▦</span><strong>Manage medicines</strong><small>Add, edit and archive records</small></a>
-  <a class="action-card" href="{{ url_for('change_password') }}"><span>♙</span><strong>Change password</strong><small>Update administrator credentials</small></a>
-</div>
-<section class="section-heading"><div><p class="eyebrow">EXPIRY MONITORING</p><h2>Batches expiring within 90 days</h2></div></section>
-<div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Batch</th><th>Expiry date</th><th>Quantity</th></tr></thead><tbody>
-{% for b in expiring %}<tr><td>{{ b.name }} {{ b.strength or '' }}</td><td>{{ b.batch_number }}</td><td>{{ b.expiry_date }}</td><td>{{ b.quantity_available }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No batches expiring within 90 days.</td></tr>{% endfor %}
-</tbody></table></div>
-<section class="section-heading"><div><p class="eyebrow">SECURITY</p><h2>Recent administrator activity</h2></div></section>
-<div class="table-wrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr></thead><tbody>{% for l in logs %}<tr><td>{{ l.created_at }}</td><td>{{ l.username or 'System' }}</td><td>{{ l.action }}</td><td>{{ l.details }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No activity recorded.</td></tr>{% endfor %}</tbody></table></div>
+
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <span>Total Medicines</span>
+        <h2>{{ drugs|length }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span>Total Batches</span>
+        <h2>{{ batches|length }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span>Total Stock Units</span>
+        <h2>{{ drugs|sum(attribute='total_stock') }}</h2>
+    </div>
+
+</section>
+
+
+<!-- ADD NEW MEDICINE -->
+
+<section class="admin-panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>Add New Medicine</h2>
+            <p>Create a new medicine record.</p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('add_drug') }}"
+          method="POST"
+          class="form-grid">
+
+        <div>
+            <label>Medicine Name *</label>
+            <input name="name" required>
+        </div>
+
+        <div>
+            <label>Generic Name</label>
+            <input name="generic_name">
+        </div>
+
+        <div>
+            <label>Brand Name</label>
+            <input name="brand_name">
+        </div>
+
+        <div>
+            <label>Category</label>
+            <input name="category" placeholder="e.g. Antibiotic">
+        </div>
+
+        <div>
+            <label>Strength</label>
+            <input name="strength" placeholder="e.g. 500 mg">
+        </div>
+
+        <div>
+            <label>Dosage Form</label>
+            <select name="dosage_form">
+                <option value="">Select form</option>
+                <option>Tablet</option>
+                <option>Capsule</option>
+                <option>Syrup</option>
+                <option>Injection</option>
+                <option>Cream</option>
+                <option>Ointment</option>
+                <option>Suspension</option>
+                <option>Drops</option>
+                <option>Other</option>
+            </select>
+        </div>
+
+        <div class="full-width">
+            <label>Description</label>
+            <textarea name="description"></textarea>
+        </div>
+
+        <div class="full-width">
+            <button class="primary-btn">
+                + Add Medicine
+            </button>
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- MEDICINE MANAGEMENT -->
+
+<section class="admin-panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>Manage Medicines</h2>
+            <p>Edit medicine information directly below.</p>
+        </div>
+    </div>
+
+
+    {% for drug in drugs %}
+
+    <div class="management-card">
+
+        <div class="management-title">
+
+            <div>
+                <h3>{{ drug.name }}</h3>
+                <p>{{ drug.generic_name or 'No generic name' }}</p>
+            </div>
+
+            <div class="stock-tag">
+                {{ drug.total_stock }} units
+            </div>
+
+        </div>
+
+
+        <!-- INLINE MEDICINE EDITING -->
+
+        <form method="POST"
+              action="{{ url_for('update_drug', drug_id=drug.id) }}"
+              class="form-grid">
+
+            <div>
+                <label>Medicine Name</label>
+                <input name="name"
+                       value="{{ drug.name }}"
+                       required>
+            </div>
+
+            <div>
+                <label>Generic Name</label>
+                <input name="generic_name"
+                       value="{{ drug.generic_name or '' }}">
+            </div>
+
+            <div>
+                <label>Brand Name</label>
+                <input name="brand_name"
+                       value="{{ drug.brand_name or '' }}">
+            </div>
+
+            <div>
+                <label>Category</label>
+                <input name="category"
+                       value="{{ drug.category or '' }}">
+            </div>
+
+            <div>
+                <label>Strength</label>
+                <input name="strength"
+                       value="{{ drug.strength or '' }}">
+            </div>
+
+            <div>
+                <label>Dosage Form</label>
+                <input name="dosage_form"
+                       value="{{ drug.dosage_form or '' }}">
+            </div>
+
+            <div class="full-width">
+                <label>Description</label>
+                <textarea name="description">{{ drug.description or '' }}</textarea>
+            </div>
+
+            <div class="form-actions full-width">
+
+                <button class="update-btn">
+                    Update Medicine
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <form method="POST"
+              action="{{ url_for('delete_drug', drug_id=drug.id) }}"
+              class="delete-form"
+              onsubmit="return confirm('Delete this medicine and all its batches?')">
+
+            <button class="delete-btn">
+                Delete Medicine
+            </button>
+
+        </form>
+
+
+        <div class="batch-section">
+
+            <div class="section-heading">
+                <div>
+                    <h3>Medicine Batches</h3>
+                </div>
+            </div>
+
+
+            <!-- EXISTING BATCHES -->
+
+            {% for batch in batches if batch.drug_id == drug.id %}
+
+            <div class="batch-edit-card">
+
+                <div class="batch-heading">
+
+                    <strong>{{ batch.batch_number }}</strong>
+
+                    <span class="status {{ expiry_status(batch.expiry_date) }}">
+                        {{ expiry_status(batch.expiry_date)|upper }}
+                    </span>
+
+                </div>
+
+
+                <form method="POST"
+                      action="{{ url_for('update_batch', batch_id=batch.id) }}"
+                      class="form-grid">
+
+                    <div>
+                        <label>Batch Number</label>
+                        <input name="batch_number"
+                               value="{{ batch.batch_number }}"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Quantity</label>
+                        <input type="number"
+                               name="quantity"
+                               min="0"
+                               value="{{ batch.quantity }}"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Supplier</label>
+                        <input name="supplier"
+                               value="{{ batch.supplier or '' }}">
+                    </div>
+
+                    <div>
+                        <label>Date Received</label>
+                        <input type="date"
+                               name="date_received"
+                               value="{{ batch.date_received or '' }}">
+                    </div>
+
+                    <div>
+                        <label>Expiry Date</label>
+                        <input type="date"
+                               name="expiry_date"
+                               value="{{ batch.expiry_date }}"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Storage Conditions</label>
+                        <input name="storage_conditions"
+                               value="{{ batch.storage_conditions or '' }}">
+                    </div>
+
+                    <div class="full-width">
+
+                        <button class="update-btn">
+                            Update Batch
+                        </button>
+
+                    </div>
+
+                </form>
+
+
+                <form method="POST"
+                      action="{{ url_for('delete_batch', batch_id=batch.id) }}"
+                      onsubmit="return confirm('Delete this batch?')"
+                      class="delete-form">
+
+                    <button class="delete-btn">
+                        Delete Batch
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% else %}
+
+                <p class="empty-state">
+                    No batches recorded for this medicine.
+                </p>
+
+            {% endfor %}
+
+
+            <!-- ADD BATCH -->
+
+            <details class="add-batch-details">
+
+                <summary>+ Add New Batch</summary>
+
+                <form method="POST"
+                      action="{{ url_for('add_batch', drug_id=drug.id) }}"
+                      class="form-grid add-batch-form">
+
+                    <div>
+                        <label>Batch Number *</label>
+                        <input name="batch_number" required>
+                    </div>
+
+                    <div>
+                        <label>Quantity *</label>
+                        <input type="number"
+                               name="quantity"
+                               min="0"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Supplier</label>
+                        <input name="supplier">
+                    </div>
+
+                    <div>
+                        <label>Date Received</label>
+                        <input type="date" name="date_received">
+                    </div>
+
+                    <div>
+                        <label>Expiry Date *</label>
+                        <input type="date"
+                               name="expiry_date"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Storage Conditions</label>
+                        <input name="storage_conditions">
+                    </div>
+
+                    <div class="full-width">
+                        <button class="primary-btn">
+                            Save Batch
+                        </button>
+                    </div>
+
+                </form>
+
+            </details>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+        <p class="empty-state">No medicines have been added.</p>
+
+    {% endfor %}
+
+</section>
+
 {% endblock %}
+  
